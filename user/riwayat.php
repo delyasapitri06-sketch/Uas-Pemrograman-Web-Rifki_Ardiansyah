@@ -1,26 +1,22 @@
 <?php
 session_start();
-include dirname(__DIR__) . '/config/config.php';
+include '../config/config.php';
 
-// 1. Proteksi akses & Ambil Data Session secara aman
-if (!isset($_SESSION['user'])) {
-    header("Location: login.php");
-    exit;
+// 1. Proteksi Login & Ambil ID User
+if (!isset($_SESSION['user'])) { 
+    header("Location: login.php"); 
+    exit; 
 }
 
-// Cek apakah session user itu array atau string untuk mendapatkan ID
+// Logika cerdas mengambil ID User
 if (is_array($_SESSION['user'])) {
     $id_user = $_SESSION['user']['id'];
 } else {
-    // Jika hanya string username, cari ID-nya di database
-    $temp_user = $_SESSION['user'];
-    $res_u = mysqli_query($conn, "SELECT id FROM users WHERE username='$temp_user' OR nama='$temp_user' LIMIT 1");
-    $data_u = mysqli_fetch_assoc($res_u);
-    $id_user = $data_u['id'] ?? 0;
+    $nama_user = $_SESSION['user'];
+    $ambil_user = mysqli_query($conn, "SELECT id FROM users WHERE nama = '$nama_user' LIMIT 1");
+    $data_user = mysqli_fetch_assoc($ambil_user);
+    $id_user = $data_user['id'] ?? 0;
 }
-
-// 2. Query menggunakan id_user (Bukan username agar tidak error)
-$orders = mysqli_query($conn, "SELECT * FROM orders WHERE id_user='$id_user' ORDER BY tanggal DESC");
 ?>
 
 <!DOCTYPE html>
@@ -36,100 +32,130 @@ $orders = mysqli_query($conn, "SELECT * FROM orders WHERE id_user='$id_user' ORD
     <style>
         :root {
             --luxury-gold: #c5a059;
+            --dark-gold: #a67c00;
             --luxury-dark: #0a0a0a;
-            --glass-bg: rgba(255, 255, 255, 0.03);
-            --glow: rgba(197, 160, 89, 0.3);
+            --glass-bg: rgba(15, 15, 15, 0.85); /* Dipergelap agar teks putih/emas menonjol */
+            --glow: rgba(197, 160, 89, 0.4);
         }
 
         body { 
             background-color: var(--luxury-dark); 
             font-family: 'Montserrat', sans-serif;
-            color: #fff;
+            color: #ffffff;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
-        h1, h2, h3, .navbar-brand { font-family: 'Marcellus', serif; letter-spacing: 2px; }
+        /* Shadow agar teks tidak tabrakan dengan blob */
+        h2, .fw-bold, .btn-luxury {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        h2 { font-family: 'Marcellus', serif; letter-spacing: 3px; }
 
         .bg-animate {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             z-index: -1;
-            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #0a0a0a 100%);
+            background: radial-gradient(circle at 50% 50%, #151515 0%, #000000 100%);
         }
 
         .light-blob {
             position: absolute;
-            width: 400px; height: 400px;
+            width: 500px; height: 500px;
             background: var(--luxury-gold);
-            filter: blur(150px);
+            filter: blur(160px);
             border-radius: 50%;
-            opacity: 0.08;
+            opacity: 0.12; /* Sedikit lebih terang tapi di belakang glass */
             animation: move 25s infinite alternate;
         }
 
         @keyframes move {
-            from { transform: translate(100%, 80%); }
-            to { transform: translate(-10%, -10%); }
+            from { transform: translate(70%, 40%); }
+            to { transform: translate(-5%, -5%); }
         }
 
-        .navbar {
-            background: rgba(10, 10, 10, 0.9) !important;
-            backdrop-filter: blur(15px);
-            border-bottom: 1px solid rgba(197, 160, 89, 0.2);
-            padding: 1rem 0;
+        /* Kontainer diperkuat blurnya dan warnanya lebih solid dark */
+        .order-container {
+            margin-top: 50px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px); 
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(197, 160, 89, 0.2);
+            padding: 40px;
+            border-radius: 4px; /* Sedikit rounded agar rapi */
         }
 
-        .order-container { margin-top: 50px; padding-bottom: 50px; }
-
-        .list-group-item {
-            background: var(--glass-bg) !important;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
-            color: #fff !important;
-            padding: 25px;
-            margin-bottom: 15px;
-            border-radius: 0 !important;
-            transition: 0.3s ease;
+        .table { 
+            color: #ffffff; 
+            border-color: rgba(197, 160, 89, 0.2); 
+            vertical-align: middle;
         }
 
-        .list-group-item:hover {
-            border-color: var(--luxury-gold) !important;
-            background: rgba(255, 255, 255, 0.06) !important;
-            transform: scale(1.01);
-        }
-
-        .order-number { color: var(--luxury-gold); font-family: 'Marcellus', serif; font-size: 1.1rem; }
-
-        .status-badge {
-            background: transparent !important;
-            border: 1px solid var(--luxury-gold);
-            color: var(--luxury-gold) !important;
-            border-radius: 0;
-            padding: 8px 15px;
-            text-transform: uppercase;
-            font-size: 0.7rem;
-            letter-spacing: 1px;
-        }
-
-        .btn-luxury-outline {
+        .table thead th {
+            border-bottom: 2px solid var(--luxury-gold);
             color: var(--luxury-gold);
-            border: 1px solid var(--luxury-gold);
-            border-radius: 0;
-            padding: 10px 30px;
+            font-family: 'Marcellus', serif;
             text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 1.5px;
+            padding: 18px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .table tbody td { 
+            padding: 22px 15px; 
+            background: transparent;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Status Badges dengan kontras tinggi */
+        .status-pill { 
+            padding: 6px 14px; 
+            font-size: 0.7rem; 
+            font-weight: 700; 
+            letter-spacing: 1px;
+            border-radius: 3px; 
+            text-transform: uppercase;
+        }
+        .pending { background: #f1c40f; color: #000; }
+        .proses { background: #3498db; color: #fff; }
+        .selesai { background: #2ecc71; color: #000; }
+
+        .btn-luxury {
+            color: var(--luxury-gold);
+            border: 2px solid var(--luxury-gold); /* Lebih tebal agar jelas */
+            background: rgba(0,0,0,0.3);
+            border-radius: 0;
+            padding: 10px 22px;
             font-size: 0.8rem;
-            letter-spacing: 2px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
             transition: 0.4s;
             text-decoration: none;
         }
 
-        .btn-luxury-outline:hover {
+        .btn-luxury:hover {
             background: var(--luxury-gold);
             color: #000;
-            box-shadow: 0 0 15px var(--glow);
+            box-shadow: 0 0 20px var(--glow);
+            text-shadow: none;
         }
 
-        .empty-state { padding: 100px 0; text-align: center; opacity: 0.5; }
+        .btn-back {
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: 0.3s;
+            border-bottom: 1px solid transparent;
+        }
+        .btn-back:hover { 
+            color: var(--luxury-gold); 
+            border-bottom: 1px solid var(--luxury-gold);
+        }
+        
+        .order-id { color: var(--luxury-gold); font-size: 1.1rem; }
     </style>
 </head>
 <body>
@@ -138,56 +164,75 @@ $orders = mysqli_query($conn, "SELECT * FROM orders WHERE id_user='$id_user' ORD
     <div class="light-blob"></div>
 </div>
 
-<nav class="navbar navbar-expand-lg sticky-top">
-    <div class="container">
-        <a class="navbar-brand text-white" href="dashboard.php">ARS <span style="font-weight:300">SHOP</span></a>
-        <div class="navbar-nav ms-auto">
-            <a class="btn-luxury-outline" href="dashboard.php" style="padding: 5px 15px; font-size: 0.7rem;">
-                <i class="bi bi-arrow-left me-1"></i> Kembali
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <a href="dashboard.php" class="btn-back mb-3 d-inline-block">
+                <i class="bi bi-arrow-left me-2"></i>KEMBALI KE DASHBOARD
             </a>
+            <h2 class="m-0 fw-bold">RIWAYAT <span style="color: var(--luxury-gold); font-weight: 300;">PESANAN</span></h2>
+        </div>
+        <div class="text-end d-none d-md-block">
+            <p class="small text-white-50 mb-0">Identity</p>
+            <span class="small fw-bold text-uppercase" style="color: var(--luxury-gold); letter-spacing: 1px;"><?= is_array($_SESSION['user']) ? $_SESSION['user']['nama'] : $_SESSION['user'] ?></span>
         </div>
     </div>
-</nav>
 
-<div class="container order-container">
-    <div class="mb-5 text-center">
-        <h3 class="display-6">Riwayat Pesanan</h3>
-        <div style="width: 50px; height: 2px; background: var(--luxury-gold); margin: 20px auto;"></div>
-    </div>
-
-    <div class="list-group">
-        <?php if($orders && mysqli_num_rows($orders) > 0): ?>
-            <?php while($row = mysqli_fetch_assoc($orders)): ?>
-                <div class="list-group-item d-md-flex justify-content-between align-items-center shadow-sm">
-                    <div class="mb-3 mb-md-0">
-                        <div class="order-number mb-1">Pesanan #<?= $row['id'] ?></div>
-                        <div class="small text-white-50 mb-2">
-                            <i class="bi bi-calendar3 me-2"></i><?= date('d M Y H:i', strtotime($row['tanggal'])) ?>
-                        </div>
-                        <div class="fw-bold" style="color: var(--luxury-gold);">
+    <div class="order-container shadow-lg">
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Waktu Transaksi</th>
+                        <th>Total Bayar</th>
+                        <th>Status</th>
+                        <th class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php
+                    $query = mysqli_query($conn, "SELECT * FROM orders WHERE id_user = '$id_user' ORDER BY tanggal DESC");
+                    
+                    if (mysqli_num_rows($query) > 0):
+                        while($row = mysqli_fetch_assoc($query)):
+                    ?>
+                    <tr>
+                        <td class="fw-bold order-id">#ORD-<?= $row['id'] ?></td>
+                        <td>
+                            <div class="fw-semibold small"><?= date('d M Y', strtotime($row['tanggal'])) ?></div>
+                            <div class="text-white-50 small"><?= date('H:i', strtotime($row['tanggal'])) ?> WIB</div>
+                        </td>
+                        <td class="fw-bold text-white">
                             Rp <?= number_format($row['total_harga'], 0, ',', '.') ?>
-                        </div>
-                    </div>
-                    <div class="text-md-end">
-                        <span class="badge status-badge"><?= $row['status'] ?></span>
-                        <div class="mt-3">
-                            <a href="nota.php?id=<?= $row['id'] ?>" class="text-white-50 small text-decoration-none">
-                                Lihat Nota <i class="bi bi-chevron-right ms-1"></i>
+                        </td>
+                        <td>
+                            <span class="status-pill <?= strtolower($row['status']) ?>">
+                                <?= strtoupper($row['status']) ?>
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <a href="nota.php?id=<?= $row['id'] ?>" class="btn-luxury">
+                                <i class="bi bi-receipt me-2"></i> DETAIL NOTA
                             </a>
-                        </div>
-                    </div>
-                </div>
-            <?php endwhile; ?>
-        <?php else: ?>
-            <div class="empty-state">
-                <i class="bi bi-bag-x" style="font-size: 4rem;"></i>
-                <p class="mt-3">Belum ada pesanan yang ditemukan.</p>
-            </div>
-        <?php endif; ?>
-    </div>
-
-    <div class="text-center mt-5">
-        <a href="dashboard.php" class="btn-luxury-outline">Lanjut Belanja</a>
+                        </td>
+                    </tr>
+                    <?php 
+                        endwhile; 
+                    else: 
+                    ?>
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="bi bi-cart-x mb-3 d-block opacity-50" style="font-size: 4rem; color: var(--luxury-gold);"></i>
+                            <h5 class="text-white">Belum Ada Transaksi</h5>
+                            <p class="text-white-50 small">Silakan kunjungi katalog untuk mulai berbelanja.</p>
+                            <a href="dashboard.php" class="btn-luxury mt-3 d-inline-block">Belanja Sekarang</a>
+                        </td>
+                    </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 

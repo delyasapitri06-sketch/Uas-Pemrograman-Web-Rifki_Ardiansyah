@@ -152,9 +152,9 @@ if (!$detail) {
                 <form method="POST" class="mt-4 pt-3 border-top border-secondary">
                     <label class="info-label">Update Status</label>
                     <select name="status" class="form-select bg-dark text-white border-primary mb-3">
-                        <option value="Pending" <?= $detail['status'] == 'Pending' ? 'selected' : '' ?>>Pending</option>
-                        <option value="Proses" <?= $detail['status'] == 'Proses' ? 'selected' : '' ?>>Proses</option>
-                        <option value="Selesai" <?= $detail['status'] == 'Selesai' ? 'selected' : '' ?>>Selesai</option>
+                        <option value="Pending" <?= $detail['status'] == 'Pending' ? 'selected' : '' ?>>Dikemas</option>
+                        <option value="Proses" <?= $detail['status'] == 'Proses' ? 'selected' : '' ?>>Proses Pengiriman</option>
+                        <option value="Selesai" <?= $detail['status'] == 'Selesai' ? 'selected' : '' ?>>Sampai</option>
                     </select>
                     <button type="submit" name="update_status" class="btn btn-primary w-100 fw-bold py-2">SIMPAN PERUBAHAN</button>
                 </form>

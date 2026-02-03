@@ -7,7 +7,7 @@ include '../config/config.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Concierge | aRs Shop Luxury</title>
+    <title>Customer | aRs Shop Luxury</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
@@ -141,7 +141,7 @@ include '../config/config.php';
 <div class="container my-5 pt-5">
     <div class="text-center mb-5">
         <h5 style="color: var(--luxury-gold); letter-spacing: 5px; font-size: 0.7rem;" class="mb-3">LAYANAN PERSONAL</h5>
-        <h1 class="display-4 fw-bold">Concierge Service</h1>
+        <h1 class="display-4 fw-bold">Customer Service</h1>
         <div class="gold-line"></div>
         <p class="text-white-50 mx-auto" style="max-width: 600px;">Kami siap memberikan bantuan personal untuk setiap kebutuhan belanja Anda. Silakan hubungi tim kami melalui media pilihan Anda.</p>
     </div>

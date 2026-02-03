@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 02 Feb 2026 pada 06.08
+-- Waktu pembuatan: 03 Feb 2026 pada 17.25
 -- Versi server: 10.4.32-MariaDB
 -- Versi PHP: 8.5.1
 
@@ -41,7 +41,10 @@ CREATE TABLE `orders` (
 --
 
 INSERT INTO `orders` (`id`, `id_user`, `tanggal`, `total_harga`, `ongkir`, `status`) VALUES
-(1, 0, '2026-02-02 06:02:07', 520000, 20000, 'Proses');
+(1, 0, '2026-02-02 06:02:07', 520000, 20000, 'Selesai'),
+(2, 0, '2026-02-03 09:29:24', 170000, 20000, 'Selesai'),
+(3, 0, '2026-02-03 09:36:02', 65000, 20000, 'Selesai'),
+(4, 0, '2026-02-03 17:25:01', 970000, 20000, 'Selesai');
 
 -- --------------------------------------------------------
 
@@ -62,7 +65,10 @@ CREATE TABLE `order_items` (
 
 INSERT INTO `order_items` (`id`, `id_order`, `id_produk`, `jumlah`) VALUES
 (1, 1, 2, 1),
-(2, 1, 3, 1);
+(2, 1, 3, 1),
+(3, 2, 3, 1),
+(4, 3, 4, 1),
+(5, 4, 5, 1);
 
 -- --------------------------------------------------------
 
@@ -340,13 +346,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT untuk tabel `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT untuk tabel `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT untuk tabel `pembelian`

@@ -194,7 +194,7 @@ if (isset($_GET['beli'])) {
                     </div>
 
                     <p class="price-tag mb-3">Rp <?= number_format($p['harga'], 0, ',', '.') ?></p>
-                    <a href="?beli=<?= $p['id'] ?>" class="btn btn-buy">Add to Bag</a>
+                    <a href="?beli=<?= $p['id'] ?>" class="btn btn-buy">Pesan Sekarang</a>
                 </div>
             </div>
         </div>
